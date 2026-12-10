@@ -67,7 +67,15 @@ h1,h2,h3{font-family:var(--disp); font-weight:600; letter-spacing:-.02em; line-h
 @media(max-width:820px){ .nav__links{display:none} }
 
 /* ---------- hero (centered, academic) ---------- */
-.hero{padding:64px 0 0; text-align:center}
+.hero{padding:64px 0 0; text-align:center; position:relative; overflow:hidden; isolation:isolate}
+.hero::before{content:""; position:absolute; inset:0; z-index:-1;
+  background-image:linear-gradient(rgba(22,18,46,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(22,18,46,.04) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse 78% 64% at 50% 16%,#000 36%,transparent 82%);
+  mask-image:radial-gradient(ellipse 78% 64% at 50% 16%,#000 36%,transparent 82%)}
+.hero::after{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(38% 46% at 10% 0%,rgba(21,184,146,.13),transparent 70%),
+             radial-gradient(38% 46% at 90% 0%,rgba(59,82,139,.11),transparent 70%)}
 .hero__head{max-width:900px; margin:0 auto}
 .badges{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; justify-content:center}
 .badge{font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.04em;
@@ -78,18 +86,19 @@ h1,h2,h3{font-family:var(--disp); font-weight:600; letter-spacing:-.02em; line-h
   background:linear-gradient(100deg,var(--v1) 0%,var(--v2) 42%,var(--mint) 100%);
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
 .hero__sub{font-size:clamp(18px,2.4vw,23px); color:var(--ink-2); margin:20px auto 0; max-width:40ch; line-height:1.45; font-weight:500}
-.authors{margin:26px 0 0; font-size:16px; color:var(--sub); line-height:1.65}
-.authors .names{color:var(--ink); font-weight:500}
-.authors .names a{color:var(--ink); text-decoration:none; border-bottom:1px solid transparent; transition:.15s}
+.authors{margin:30px 0 0; font-size:16px; color:var(--sub); line-height:1.65}
+.authors .names{color:var(--ink); font-weight:600; font-size:17.5px}
+.authors .names a{color:var(--ink); text-decoration:none; border-bottom:1px dotted rgba(22,18,46,.32); transition:.15s}
 .authors .names a:hover{color:var(--mint-ink); border-bottom-color:var(--mint)}
-.authors .aff a{color:inherit; text-decoration:none; border-bottom:1px dotted rgba(22,18,46,.25)}
-.authors .aff a:hover{color:var(--mint-ink); border-bottom-color:var(--mint)}
+.authors .aff a{color:inherit; text-decoration:none; border-bottom:1px dotted rgba(11,121,94,.35)}
+.authors .aff a:hover{color:var(--mint); border-bottom-color:var(--mint)}
 .authors sup{color:var(--mint-ink); font-weight:700}
-.authors .aff{font-size:14px; color:var(--faint); margin-top:4px}
-.venue{margin:22px 0 0; display:flex; justify-content:center}
-.venue__badge{font-family:var(--mono); font-size:12.5px; font-weight:600; letter-spacing:.14em;
-  color:var(--ink); background:#fff; border:1px solid rgba(22,18,46,.16);
-  padding:7px 16px; border-radius:100px}
+.authors .aff{font-size:14.5px; color:var(--mint-ink); font-weight:600; margin-top:9px}
+.venue{margin:34px 0 0; display:flex; justify-content:center}
+.venue__big{font-family:var(--disp); font-weight:700; font-size:clamp(30px,4.6vw,46px);
+  letter-spacing:-.01em; color:var(--ink); line-height:1}
+.venue__big .g{background:linear-gradient(100deg,var(--v1) 0%,var(--v2) 45%,var(--mint) 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
 .hero__cta{display:flex; gap:11px; flex-wrap:wrap; margin-top:30px; justify-content:center}
 .btn--lg{padding:12px 20px; font-size:15px; border-radius:12px}
 
