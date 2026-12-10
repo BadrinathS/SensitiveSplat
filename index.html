@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SensitiveSplat · Feed-Forward Controllable 3D Gaussian Splatting</title>
+<meta name="description" content="SensitiveSplat scores every predicted Gaussian by how much it changes the rendered image, then keeps only the ones that matter. Faster rendering, same image quality, any feed-forward backbone."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"/>
+<link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<span id="top"></span>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap hero__head reveal">
+    <h1><span class="g">Sensitive</span>Splat</h1>
+    <p class="hero__sub">Feed-Forward Controllable 3D Gaussian Splatting via Rendering Sensitivity and Self Distillation</p>
+
+    <div class="authors">
+      <div class="names"><a href="https://badrinaths.github.io/" target="_blank" rel="noopener">Badrinath Singhal</a><sup>1</sup>, <a href="https://sriharikg2003.github.io/" target="_blank" rel="noopener">Srihari K G</a><sup>1</sup>, <a href="https://ankitdhim.github.io/" target="_blank" rel="noopener">Ankit Dhiman</a><sup>1,2</sup>, <a href="https://cds.iisc.ac.in/faculty/venky/" target="_blank" rel="noopener">Venkatesh Babu Radhakrishnan</a><sup>1</sup></div>
+      <div class="aff"><sup>1</sup><a href="https://val.cds.iisc.ac.in/index.html" target="_blank" rel="noopener">Vision and AI Lab</a>, <a href="https://www.iisc.ac.in/" target="_blank" rel="noopener">Indian Institute of Science</a>, Bangalore &nbsp;·&nbsp; <sup>2</sup>Samsung R&amp;D Institute India, Bangalore</div>
+    </div>
+
+    <div class="venue"><span class="venue__badge">AAAI 2027</span></div>
+
+    <div class="hero__cta">
+      <a class="btn btn--dark btn--lg" href="#" data-stub="arxiv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h11l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>arXiv</a>
+      <a class="btn btn--lg" href="#" data-stub="code">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 18l-6-6 6-6M16 6l6 6-6 6"/></svg>Code</a>
+    </div>
+  </div>
+
+  <!-- full-width teaser -->
+  <div class="teaser reveal">
+    <div class="teaser__frame">
+      <video id="teaserVid" controls autoplay muted loop playsinline poster="assets/teaser/teaser_poster.jpg" controlslist="nodownload">
+        <source src="assets/teaser/teaser.mp4" type="video/mp4"/>
+      </video>
+    </div>
+  </div>
+</header>
+
+<!-- ============ ABSTRACT ============ -->
+<section class="abstract">
+  <div class="abstract__in reveal">
+    <div class="eyebrow" style="margin-bottom:6px">Abstract</div>
+    <p>Current feed-forward novel view synthesis methods predict one 3D Gaussian per pixel, producing highly redundant representations in which many primitives contribute little to the rendered image. We introduce the <b>Rendering Sensitivity Score (RSS)</b>, a reference-free and optimization-free measure of how much each Gaussian influences the output, obtained from a single backward pass through the renderer. Guided by this score, we allocate a fixed Gaussian budget across homogeneous regions, re-predict the retained primitives with a <b>sensitivity-aware decoder</b>, and anchor the budgeted model to its full-budget teacher through <b>self-distillation</b>. SensitiveSplat preserves reconstruction quality within roughly one decibel while rendering up to 2.4 times faster, and the score transfers as a drop-in ranking that improves four existing backbones with no retraining.</p>
+  </div>
+</section>
+
+<!-- ============ BUDGET DIAL ============ -->
+<section id="dial" class="dial-sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Budget dial</h2>
+    </div>
+
+    <div class="dial reveal">
+      <div class="dial__scenes" id="dialScenes"></div>
+
+      <div class="dial__layers">
+        <figure class="layer">
+          <div class="layer__img"><img id="lyRender" alt="rendered novel view"/></div>
+          <figcaption class="layer__cap">Rendered output</figcaption>
+        </figure>
+        <figure class="layer">
+          <div class="layer__img"><img id="lyRss" alt="sensitivity heatmap"/></div>
+          <figcaption class="layer__cap">Sensitivity score (RSS)</figcaption>
+        </figure>
+        <figure class="layer">
+          <div class="layer__img layer__img--stack"><img id="lyMaskBase" alt="render"/><img id="lyMask" class="overlay" alt="prune mask"/></div>
+          <figcaption class="layer__cap">Kept Gaussians (dark = pruned)</figcaption>
+        </figure>
+      </div>
+
+      <div class="dial__controls">
+        <div class="dialc__slider">
+          <div class="slider-top">
+            <span class="lab">Prune</span>
+            <span class="val"><span id="rBpct">0</span><span class="u">%</span></span>
+          </div>
+          <div class="dial__presets" id="dialPresets"></div>
+          <input id="dialSlider" class="slider" type="range" min="0" max="50" step="10" value="0"/>
+          <div class="ticks"><span>0%</span><span>20%</span><span>40%</span><span>50%</span></div>
+        </div>
+        <div class="readout">
+          <div class="cell"><div class="k" id="rG">131k</div><div class="l">Gaussians kept</div></div>
+          <div class="cell"><div class="k" id="rP">&times;1.0</div><div class="l">Render speed-up</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RSS SENSITIVITY (dark) ============ -->
+<section id="rss" class="rss">
+  <div class="wrap">
+    <div class="sec-head reveal" style="max-width:none">
+      <h2>Rendering Sensitivity Score</h2>
+    </div>
+
+    <div class="rss__grid">
+      <div class="reveal">
+        <p class="rss__lead">How much does the rendered image change if we nudge one Gaussian? We measure the
+          magnitude of the first-order change in the rendered image <i>I</i> when we perturb a Gaussian's 3D centre,
+          summed over every pixel and across all context views, in a <b>single backward pass</b>.
+          A high score means the Gaussian is structurally important; a low score means it is safe to prune.</p>
+        <div class="eqcard">
+          <div id="rssEq"></div>
+          <div class="eq-fallback" id="rssEqFallback">S<sub>i</sub> &nbsp;=&nbsp; Σ<sub>(x,y)∈Ω</sub> { |∂I<sup>v&#8321;</sup><sub>x,y</sub>/∂μ<sub>i</sub>| + ⋯ + |∂I<sup>v&#8344;</sup><sub>x,y</sub>/∂μ<sub>i</sub>| }</div>
+        </div>
+        <dl class="rss__legend">
+          <div><dt>S<sub>i</sub></dt><dd>sensitivity score of Gaussian <i>i</i></dd></div>
+          <div><dt>&mu;<sub>i</sub></dt><dd>its 3D centre (mean position)</dd></div>
+          <div><dt>I<sup>v</sup><sub>x,y</sub></dt><dd>rendered image intensity at pixel (x,y) in context view <i>v</i></dd></div>
+          <div><dt>&#937;</dt><dd>the image pixel grid</dd></div>
+          <div><dt>v&#8321;&hellip;v&#8344;</dt><dd>the <i>m</i> context camera views</dd></div>
+          <div><dt>|&middot;|</dt><dd>absolute first-order gradient magnitude</dd></div>
+        </dl>
+      </div>
+
+      <div class="rss__media reveal">
+        <video controls autoplay muted loop playsinline controlslist="nodownload">
+          <source src="assets/rss/gaussians_pruned.mp4" type="video/mp4"/>
+        </video>
+        <p class="rss__medcap"><span class="dot"></span>Red marks the low-sensitivity Gaussians pruned as the budget tightens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BEFORE / AFTER ============ -->
+<section class="ba-sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Same view, fewer Gaussians</h2>
+    </div>
+    <div class="ba-ctl reveal">
+      <span class="ba-ctl__lab">Prune</span>
+      <input id="baSlider" class="slider" type="range" min="0" max="50" step="10" value="40"/>
+      <span class="ba-ctl__val"><span id="baPct">40</span>%</span>
+    </div>
+    <div class="ba-grid reveal" id="baGrid"></div>
+  </div>
+</section>
+
+<!-- ============ SPEED ============ -->
+<section id="speed" style="background:var(--dark-2);">
+  <div class="wrap">
+    <div class="sec-head reveal" style="max-width:none">
+      <h2 style="color:#fff; font-family:var(--disp)">Speed and quality</h2>
+    </div>
+    <div class="two two--charts">
+      <div class="chart-card reveal" style="background:var(--dark);border-color:var(--dark-hair)">
+        <div class="chart-ttl" style="color:#8FA0D8">Render FPS</div>
+        <canvas id="fpsChart" width="560" height="380"></canvas>
+      </div>
+      <div class="chart-card reveal" style="background:var(--dark);border-color:var(--dark-hair)">
+        <div class="chart-ttl" style="color:#15B892">PSNR vs prune &mdash; RE10K</div>
+        <canvas id="psnrChart" width="560" height="380"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENCHMARK TABLE ============ -->
+<section id="bench" class="bench">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Comparison with baselines</h2></div>
+    <div class="bench__ctl reveal">
+      <div class="seg" id="benchDatasets"></div>
+      <div class="chips" id="benchViews"></div>
+    </div>
+    <div class="bench__card reveal">
+      <table class="btbl" id="benchTbl"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BIBTEX ============ -->
+<section id="bibtex" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>BibTeX</h2></div>
+    <p id="bibText" class="bib--soon reveal">Coming soon</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <a class="foot__brand" href="#top">SensitiveSplat</a>
+  <p class="foot__line">Vision &amp; AI Lab (VAL), Indian Institute of Science &nbsp;·&nbsp; AAAI 2027</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
