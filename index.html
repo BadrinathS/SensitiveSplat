@@ -185,13 +185,53 @@
 
 <!-- ============ RELATED WORK ============ -->
 <section id="related" style="padding-top:40px">
+  <style>
+    .rw-card{
+      display:flex; gap:28px; align-items:center;
+      background:var(--panel); border:1px solid var(--hair);
+      border-radius:var(--r-lg); box-shadow:var(--sh-md);
+      padding:26px; margin-top:22px;
+    }
+    .rw-card__fig{
+      flex:0 0 42%; max-width:42%;
+      border-radius:var(--r); overflow:hidden;
+      background:var(--mint-wash); line-height:0;
+    }
+    .rw-card__fig img{width:100%; height:auto; display:block}
+    .rw-card__body{flex:1 1 auto; min-width:0}
+    .rw-card__title{
+      font-family:var(--disp); font-weight:700;
+      font-size:22px; line-height:1.3; color:var(--ink); margin:0 0 12px;
+    }
+    .rw-card__desc{color:var(--sub); font-size:15.5px; line-height:1.6; margin:0 0 18px}
+    .rw-card__link{
+      display:inline-flex; align-items:center; gap:7px;
+      font-weight:600; color:var(--mint-ink); text-decoration:none;
+    }
+    .rw-card__link .arr{transition:transform .18s ease}
+    .rw-card__link:hover .arr{transform:translateX(4px)}
+    @media (max-width:720px){
+      .rw-card{flex-direction:column; gap:20px; align-items:stretch}
+      .rw-card__fig{flex-basis:auto; max-width:100%}
+    }
+  </style>
   <div class="wrap">
     <div class="sec-head reveal"><h2>Related Work</h2></div>
-    <p class="reveal" style="color:var(--sub); font-size:16px; max-width:64ch; line-height:1.6">
-      From our group &mdash;
-      <a href="https://badrinaths.github.io/projects/adaptive-splat/" target="_blank" rel="noopener" style="color:var(--mint-ink); font-weight:600; border-bottom:1px dotted var(--mint)">AdaptiveSplat</a>:
-      Texture-Aware Controllable 3D Gaussian Allocation for Feed-Forward Reconstruction (ECCV&nbsp;2026).
-    </p>
+    <div class="rw-card reveal">
+      <a class="rw-card__fig" href="https://badrinaths.github.io/projects/adaptive-splat/" target="_blank" rel="noopener">
+        <img src="assets/related/adaptivesplat.png" alt="AdaptiveSplat pipeline" loading="lazy"/>
+      </a>
+      <div class="rw-card__body">
+        <p class="rw-card__title">AdaptiveSplat: Texture-Aware Controllable 3D Gaussian Allocation for Feed-Forward Reconstruction</p>
+        <p class="rw-card__desc">
+          From our group &mdash; a feed-forward method that allocates 3D Gaussians by local image texture,
+          placing more where detail is high and fewer in smooth regions, for controllable pose-free reconstruction. (ECCV&nbsp;2026)
+        </p>
+        <a class="rw-card__link" href="https://badrinaths.github.io/projects/adaptive-splat/" target="_blank" rel="noopener">
+          Visit the AdaptiveSplat project page <span class="arr">&rarr;</span>
+        </a>
+      </div>
+    </div>
   </div>
 </section>
 
